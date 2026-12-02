@@ -1,0 +1,46 @@
+<main class="container py-5">
+  <a routerLink="/funcionarios" class="d-inline-block mb-3">&larr; Funcionários</a>
+  <h1 class="h3 mb-4">Editar funcionário</h1>
+
+  @let current = state();
+  @switch (current.status) {
+    @case ('loading') {
+      <div role="status" class="d-flex align-items-center gap-2 text-secondary">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        Carregando funcionário...
+      </div>
+    }
+    @case ('missing') {
+      <ngb-alert type="warning" [dismissible]="false">
+        Funcionário não encontrado. Ele pode ter sido excluído; volte para a listagem.
+      </ngb-alert>
+    }
+    @case ('failed') {
+      <ngb-alert type="danger" [dismissible]="false">
+        Não foi possível carregar o funcionário. Confira se a API está no ar e tente novamente.
+      </ngb-alert>
+    }
+    @case ('ready') {
+      @switch (feedback()) {
+        @case ('rejected') {
+          <ngb-alert type="warning" [dismissible]="false">
+            A API recusou alguns campos. Corrija os destacados e tente de novo.
+          </ngb-alert>
+        }
+        @case ('failed') {
+          <ngb-alert type="danger" [dismissible]="false">
+            Não foi possível salvar as alterações. Tente novamente em instantes.
+          </ngb-alert>
+        }
+      }
+
+      <app-employee-form
+        #form
+        submitLabel="Salvar alterações"
+        [initialValue]="current.employee"
+        [saving]="saving()"
+        (submitted)="review($event)"
+      />
+    }
+  }
+</main>

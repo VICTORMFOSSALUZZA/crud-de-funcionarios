@@ -1,0 +1,28 @@
+# dependências
+node_modules/
+
+# builds
+dist/
+out-tsc/
+.angular/
+coverage/
+
+# ambiente
+.env
+.env.*
+!.env.example
+
+# logs
+*.log
+npm-debug.log*
+
+# editor / sistema
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# relatórios de teste
+playwright-report/
+test-results/

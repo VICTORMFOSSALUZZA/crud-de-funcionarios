@@ -1,0 +1,157 @@
+<main class="container py-5">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <h1 class="h3 mb-0">Funcionários</h1>
+    <a routerLink="/funcionarios/novo" class="btn btn-primary">Novo funcionário</a>
+  </div>
+
+  @if (removalFailed()) {
+    <ngb-alert type="danger" (closed)="removalFailed.set(false)">
+      Não foi possível excluir o funcionário. Tente novamente.
+    </ngb-alert>
+  }
+
+  <form class="row g-3 align-items-end mb-4" (submit)="$event.preventDefault()">
+    <div class="col-12 col-md-4">
+      <label for="filter-name" class="form-label">Nome</label>
+      <input
+        id="filter-name"
+        type="search"
+        class="form-control"
+        placeholder="Buscar por nome"
+        autocomplete="off"
+        [value]="nameDraft()"
+        (input)="onNameInput($event)"
+      />
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="filter-status" class="form-label">Situação</label>
+      <select id="filter-status" class="form-select" (change)="onStatusChange($event)">
+        <option value="" [selected]="!query().status">Todos</option>
+        @for (status of statuses; track status) {
+          <option [value]="status" [selected]="query().status === status">
+            {{ statusLabels[status] }}
+          </option>
+        }
+      </select>
+    </div>
+    <div class="col-6 col-md-3">
+      <label for="filter-closing-period" class="form-label">Periodicidade</label>
+      <select
+        id="filter-closing-period"
+        class="form-select"
+        (change)="onClosingPeriodChange($event)"
+      >
+        <option value="" [selected]="!query().closingPeriod">Todas</option>
+        @for (period of closingPeriods; track period) {
+          <option [value]="period" [selected]="query().closingPeriod === period">
+            {{ periodLabel(period) }}
+          </option>
+        }
+      </select>
+    </div>
+    <div class="col-12 col-md-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary w-100"
+        [disabled]="!filtersActive()"
+        (click)="clearFilters()"
+      >
+        Limpar filtros
+      </button>
+    </div>
+  </form>
+
+  @switch (state().status) {
+    @case ('loading') {
+      <div role="status" class="d-flex align-items-center gap-2 text-secondary">
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+        Carregando funcionários...
+      </div>
+    }
+    @case ('failed') {
+      <ngb-alert type="danger" [dismissible]="false">
+        Não foi possível carregar os funcionários. Confira se a API está no ar e tente novamente.
+      </ngb-alert>
+    }
+    @case ('loaded') {
+      @if (employees().length === 0) {
+        <div class="text-center text-secondary border rounded py-5">
+          @if (filtersActive()) {
+            <p class="mb-1 fw-semibold">Nenhum resultado para os filtros informados.</p>
+            <p class="mb-0">Ajuste os filtros ou use "Limpar filtros" para ver todos.</p>
+          } @else {
+            <p class="mb-1 fw-semibold">Nenhum funcionário cadastrado ainda.</p>
+            <p class="mb-0">Use o botão "Novo funcionário" para cadastrar o primeiro.</p>
+          }
+        </div>
+      } @else {
+        <p class="text-secondary" data-testid="total">
+          {{ page()?.total }} {{ page()?.total === 1 ? 'funcionário' : 'funcionários' }}
+        </p>
+        <div class="table-responsive">
+          <table class="table table-hover align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">Admissão</th>
+                <th scope="col">Demissão</th>
+                <th scope="col">Periodicidade</th>
+                <th scope="col">Situação</th>
+                <th scope="col" class="text-end">Ações</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (employee of employees(); track employee.id) {
+                <tr>
+                  <td>{{ employee.name }}</td>
+                  <td>{{ dateOrMark(employee.hireDate) }}</td>
+                  <td>{{ dateOrMark(employee.terminationDate) }}</td>
+                  <td>{{ periodLabel(employee.closingPeriod) }}</td>
+                  <td>
+                    @if (employee.terminationDate) {
+                      <span class="badge text-bg-secondary">Desligado</span>
+                    } @else {
+                      <span class="badge text-bg-success">Ativo</span>
+                    }
+                  </td>
+                  <td class="text-end text-nowrap">
+                    <a
+                      class="btn btn-sm btn-outline-primary me-1"
+                      [routerLink]="['/funcionarios', employee.id, 'editar']"
+                      [attr.aria-label]="'Editar ' + employee.name"
+                    >
+                      Editar
+                    </a>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-danger"
+                      (click)="confirmRemoval(employee)"
+                      [attr.aria-label]="'Excluir ' + employee.name"
+                    >
+                      Excluir
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if ((page()?.totalPages ?? 0) > 1) {
+          <nav aria-label="Paginação de funcionários" class="d-flex justify-content-center">
+            <ngb-pagination
+              [collectionSize]="page()?.total ?? 0"
+              [pageSize]="page()?.limit ?? 10"
+              [page]="page()?.page ?? 1"
+              [maxSize]="5"
+              [rotate]="true"
+              (pageChange)="goToPage($event)"
+            >
+              <ng-template ngbPaginationPrevious>Anterior</ng-template>
+              <ng-template ngbPaginationNext>Próxima</ng-template>
+            </ngb-pagination>
+          </nav>
+        }
+      }
+    }
+  }
+</main>

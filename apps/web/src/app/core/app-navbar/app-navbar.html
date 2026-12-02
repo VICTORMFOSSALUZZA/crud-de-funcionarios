@@ -1,0 +1,34 @@
+<nav class="navbar navbar-expand bg-body-tertiary border-bottom">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/funcionarios">CRUD de Funcionários</a>
+    <ul class="navbar-nav me-auto">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/funcionarios" routerLinkActive="active">Funcionários</a>
+      </li>
+    </ul>
+    @if (username(); as name) {
+      <span class="navbar-text me-3" data-testid="current-user">{{ name }}</span>
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm me-3"
+        data-testid="logout"
+        (click)="logout()"
+      >
+        Sair
+      </button>
+    }
+    @switch (state().status) {
+      @case ('up') {
+        <span class="badge text-bg-success" data-testid="api-status">
+          API no ar (versão {{ state().version }})
+        </span>
+      }
+      @case ('down') {
+        <span class="badge text-bg-danger" data-testid="api-status">API fora do ar</span>
+      }
+      @default {
+        <span class="badge text-bg-info" data-testid="api-status">Verificando a API...</span>
+      }
+    }
+  </div>
+</nav>

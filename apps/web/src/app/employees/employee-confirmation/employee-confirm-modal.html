@@ -1,0 +1,42 @@
+<div class="modal-header">
+  <h2 class="modal-title fs-5">{{ request.title }}</h2>
+</div>
+<div class="modal-body">
+  @if (request.message) {
+    <p>{{ request.message }}</p>
+  }
+  <dl class="row mb-0">
+    <dt class="col-sm-5">Nome</dt>
+    <dd class="col-sm-7">{{ request.data.name }}</dd>
+    <dt class="col-sm-5">Data de admissão</dt>
+    <dd class="col-sm-7">{{ hireDate }}</dd>
+    <dt class="col-sm-5">Data de demissão</dt>
+    <dd class="col-sm-7">{{ terminationDate }}</dd>
+    <dt class="col-sm-5">Expediente</dt>
+    <dd class="col-sm-7">{{ shift }}</dd>
+    @if (figures.workedDays !== undefined) {
+      <dt class="col-sm-5">Dias trabalhados</dt>
+      <dd class="col-sm-7">{{ figures.workedDays }}</dd>
+    }
+    @if (figures.dailyWorkedTime) {
+      <dt class="col-sm-5">Horas por dia</dt>
+      <dd class="col-sm-7">{{ figures.dailyWorkedTime }}</dd>
+    }
+    <dt class="col-sm-5">Periodicidade de fechamento</dt>
+    <dd class="col-sm-7">{{ closingPeriod }}</dd>
+  </dl>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-outline-secondary" (click)="activeModal.dismiss()">
+    Cancelar
+  </button>
+  <button
+    type="button"
+    class="btn"
+    [class.btn-primary]="!request.danger"
+    [class.btn-danger]="request.danger"
+    (click)="activeModal.close(true)"
+  >
+    {{ request.confirmLabel }}
+  </button>
+</div>

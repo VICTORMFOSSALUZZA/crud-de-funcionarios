@@ -1,0 +1,83 @@
+# Sobe MongoDB, API e web: `docker compose up --build` e abra http://localhost:8080.
+# As variáveis vêm do .env da raiz (veja .env.example); sem ele valem os padrões abaixo.
+name: crud-funcionarios
+
+# Configuração compartilhada pela API e pelo seed: o seed usa o mesmo código e a mesma imagem.
+x-api-build: &api-build
+  context: .
+  dockerfile: apps/api/Dockerfile
+
+# Os padrões de JWT_SECRET, ADMIN_USERNAME e ADMIN_PASSWORD servem só para desenvolvimento local.
+x-api-environment: &api-environment
+  PORT: ${PORT:-3000}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+  MONGODB_URI: ${MONGODB_URI:-mongodb://mongo:27017/crud_funcionarios}
+  JWT_SECRET: ${JWT_SECRET:-dev-apenas-troque-este-segredo-antes-de-publicar}
+  # O Nginx fica à frente da API; sem isso o limite de login contaria o IP dele, não o do cliente.
+  TRUST_PROXY_HOPS: 1
+
+services:
+  mongo:
+    image: mongo:9
+    restart: unless-stopped
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  # Tarefa única: cria o administrador e os funcionários de exemplo (idempotente) e termina.
+  seed:
+    build: *api-build
+    restart: 'no'
+    command: ['node', 'dist/seed/run-seed.js']
+    environment:
+      <<: *api-environment
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin-dev-123}
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  api:
+    build: *api-build
+    restart: unless-stopped
+    environment: *api-environment
+    depends_on:
+      mongo:
+        condition: service_healthy
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      # wget vem no busybox da imagem alpine; falha em qualquer status fora de 2xx.
+      test: ['CMD-SHELL', 'wget -qO /dev/null http://127.0.0.1:$${PORT}/api/health']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+    environment:
+      API_UPSTREAM: api:${PORT:-3000}
+    ports:
+      - '${WEB_PORT:-8080}:8080'
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ['CMD-SHELL', 'wget -qO /dev/null http://127.0.0.1:8080/']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+
+volumes:
+  mongo-data:

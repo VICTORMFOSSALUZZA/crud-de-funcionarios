@@ -1,0 +1,11 @@
+@let current = figures();
+@if (current.workedDays !== undefined || current.dailyWorkedTime) {
+  <div class="border rounded bg-body-tertiary p-3 mb-3" role="status" aria-live="polite">
+    @if (current.workedDays !== undefined) {
+      <p class="mb-0">Dias trabalhados: {{ current.workedDays }}</p>
+    }
+    @if (current.dailyWorkedTime) {
+      <p class="mb-0">Horas por dia: {{ current.dailyWorkedTime }}</p>
+    }
+  </div>
+}

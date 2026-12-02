@@ -1,0 +1,22 @@
+# O contexto de build é a raiz do repositório; só o código-fonte precisa entrar.
+**/node_modules
+**/dist
+**/.angular
+**/coverage
+**/out-tsc
+.git
+.github
+.husky
+.vscode
+.idea
+
+# segredos e ambiente local nunca entram na imagem
+**/.env
+**/.env.*
+!**/.env.example
+
+docs
+*.md
+**/*.log
+**/Dockerfile
+docker-compose*.yml

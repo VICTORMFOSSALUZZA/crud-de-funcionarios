@@ -1,0 +1,51 @@
+{
+  "name": "crud-funcionarios",
+  "version": "0.1.0",
+  "private": true,
+  "description": "CRUD de funcionários: API Express, web Angular e pacote de domínio compartilhado",
+  "engines": {
+    "node": ">=24"
+  },
+  "workspaces": [
+    "packages/domain",
+    "apps/api",
+    "apps/web",
+    "e2e"
+  ],
+  "scripts": {
+    "build:domain": "npm run build -w @crud-funcionarios/domain",
+    "build": "npm run build:domain && npm run build -w @crud-funcionarios/api -w @crud-funcionarios/web",
+    "test": "npm run build:domain && npm test --workspaces --if-present",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "dev:api": "npm run dev -w @crud-funcionarios/api",
+    "dev:web": "npm start -w @crud-funcionarios/web",
+    "seed": "npm run build:domain && npm run seed -w @crud-funcionarios/api",
+    "prepare": "husky",
+    "e2e": "npm run e2e -w @crud-funcionarios/e2e",
+    "test:coverage": "npm run build:domain && npm run test:coverage -w @crud-funcionarios/domain -w @crud-funcionarios/api -w @crud-funcionarios/web"
+  },
+  "lint-staged": {
+    "*.{ts,js,mjs}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{html,scss,css,json,md,yml,yaml}": "prettier --write"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "angular-eslint": "^22.8.0",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "husky": "^9.1.7",
+    "lint-staged": "^17.6.3",
+    "prettier": "^3.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  }
+}

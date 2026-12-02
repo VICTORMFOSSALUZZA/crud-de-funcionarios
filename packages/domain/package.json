@@ -1,0 +1,26 @@
+{
+  "name": "@crud-funcionarios/domain",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Regras de domínio compartilhadas entre API e web, sem dependência de framework",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "moment": "^2.31.0"
+  }
+}

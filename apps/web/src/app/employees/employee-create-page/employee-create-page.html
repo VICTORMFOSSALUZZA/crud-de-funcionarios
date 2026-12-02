@@ -1,0 +1,24 @@
+<main class="container py-5">
+  <a routerLink="/funcionarios" class="d-inline-block mb-3">&larr; Funcionários</a>
+  <h1 class="h3 mb-4">Cadastrar funcionário</h1>
+
+  @switch (feedback()) {
+    @case ('rejected') {
+      <ngb-alert type="warning" [dismissible]="false">
+        A API recusou alguns campos. Corrija os destacados e tente de novo.
+      </ngb-alert>
+    }
+    @case ('failed') {
+      <ngb-alert type="danger" [dismissible]="false">
+        Não foi possível cadastrar o funcionário. Tente novamente em instantes.
+      </ngb-alert>
+    }
+  }
+
+  <app-employee-form
+    #form
+    submitLabel="Cadastrar"
+    [saving]="saving()"
+    (submitted)="review($event)"
+  />
+</main>

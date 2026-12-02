@@ -1,0 +1,98 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <div class="mb-3">
+    <label for="name" class="form-label">Nome</label>
+    <input
+      id="name"
+      type="text"
+      class="form-control"
+      formControlName="name"
+      autocomplete="off"
+      [class.is-invalid]="errorOf('name')"
+    />
+    @if (errorOf('name'); as message) {
+      <div class="invalid-feedback">{{ message }}</div>
+    }
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label for="hireDate" class="form-label">Data de admissão</label>
+      <input
+        id="hireDate"
+        type="date"
+        class="form-control"
+        formControlName="hireDate"
+        [class.is-invalid]="errorOf('hireDate')"
+      />
+      @if (errorOf('hireDate'); as message) {
+        <div class="invalid-feedback">{{ message }}</div>
+      }
+    </div>
+    <div class="col-md-6 mb-3">
+      <label for="terminationDate" class="form-label">Data de demissão (opcional)</label>
+      <input
+        id="terminationDate"
+        type="date"
+        class="form-control"
+        formControlName="terminationDate"
+        [class.is-invalid]="errorOf('terminationDate')"
+      />
+      @if (errorOf('terminationDate'); as message) {
+        <div class="invalid-feedback">{{ message }}</div>
+      }
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label for="shiftStart" class="form-label">Início do expediente</label>
+      <input
+        id="shiftStart"
+        type="time"
+        class="form-control"
+        formControlName="shiftStart"
+        [class.is-invalid]="errorOf('shiftStart')"
+      />
+      @if (errorOf('shiftStart'); as message) {
+        <div class="invalid-feedback">{{ message }}</div>
+      }
+    </div>
+    <div class="col-md-6 mb-3">
+      <label for="shiftEnd" class="form-label">Fim do expediente</label>
+      <input
+        id="shiftEnd"
+        type="time"
+        class="form-control"
+        formControlName="shiftEnd"
+        [class.is-invalid]="errorOf('shiftEnd')"
+      />
+      @if (errorOf('shiftEnd'); as message) {
+        <div class="invalid-feedback">{{ message }}</div>
+      }
+    </div>
+  </div>
+
+  <div class="mb-3">
+    <label for="closingPeriod" class="form-label">Periodicidade de fechamento</label>
+    <select
+      id="closingPeriod"
+      class="form-select"
+      formControlName="closingPeriod"
+      [class.is-invalid]="errorOf('closingPeriod')"
+    >
+      <option value="">Selecione</option>
+      @for (option of closingPeriodOptions; track option.code) {
+        <option [value]="option.code">{{ option.label }}</option>
+      }
+    </select>
+    @if (errorOf('closingPeriod'); as message) {
+      <div class="invalid-feedback">{{ message }}</div>
+    }
+  </div>
+
+  <app-employee-calculations [values]="draft()" />
+
+  <button type="submit" class="btn btn-primary" [disabled]="form.invalid || saving()">
+    {{ submitLabel() }}
+  </button>
+</form>

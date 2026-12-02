@@ -1,0 +1,43 @@
+<main class="container py-5">
+  <div class="card shadow-sm mx-auto" style="max-width: 24rem">
+    <div class="card-body p-4">
+      <h1 class="h4 mb-4">Entrar</h1>
+
+      @if (failure(); as message) {
+        <ngb-alert type="danger" [dismissible]="false">{{ message }}</ngb-alert>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label for="username" class="form-label">Usuário</label>
+          <input
+            id="username"
+            type="text"
+            class="form-control"
+            formControlName="username"
+            autocomplete="username"
+            [class.is-invalid]="showError('username')"
+          />
+          <div class="invalid-feedback">Informe o usuário.</div>
+        </div>
+
+        <div class="mb-4">
+          <label for="password" class="form-label">Senha</label>
+          <input
+            id="password"
+            type="password"
+            class="form-control"
+            formControlName="password"
+            autocomplete="current-password"
+            [class.is-invalid]="showError('password')"
+          />
+          <div class="invalid-feedback">Informe a senha.</div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" [disabled]="entering()">
+          {{ entering() ? 'Entrando...' : 'Entrar' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</main>

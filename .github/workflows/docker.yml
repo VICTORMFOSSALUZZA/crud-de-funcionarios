@@ -1,0 +1,56 @@
+name: Docker
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compose:
+    name: Compose sobe e responde
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Sobe a stack e espera os healthchecks
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      - name: Web serve o index do Angular
+        run: curl --fail --silent --show-error http://localhost:8080/ | grep -q '<app-root>'
+
+      - name: Rota da SPA cai no index (fallback do Nginx)
+        run: curl --fail --silent --show-error http://localhost:8080/funcionarios/123 | grep -q '<app-root>'
+
+      - name: API responde ok através do Nginx
+        run: curl --fail --silent --show-error http://localhost:8080/api/health | grep -q '"status":"ok"'
+
+      - name: Rota protegida recusa quem não tem token
+        run: |
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' http://localhost:8080/api/employees)
+          test "$status" = "401" || { echo "esperado 401 sem token, veio $status"; exit 1; }
+
+      - name: Login com o administrador do seed devolve token e a rota protegida abre
+        run: |
+          token=$(curl --fail --silent --show-error --request POST http://localhost:8080/api/auth/login \
+            --header 'Content-Type: application/json' \
+            --data '{"username":"admin","password":"admin-dev-123"}' | jq --raw-output '.token')
+          test -n "$token" -a "$token" != "null" || { echo "login não devolveu token"; exit 1; }
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' \
+            --header "Authorization: Bearer $token" http://localhost:8080/api/employees)
+          test "$status" = "200" || { echo "esperado 200 com token, veio $status"; exit 1; }
+
+      - name: Logs dos serviços (falha)
+        if: failure()
+        run: docker compose ps -a && docker compose logs --no-color
+
+      - name: Derruba a stack
+        if: always()
+        run: docker compose down --volumes
